@@ -269,16 +269,17 @@ function ExportCard({ exportRef, picks }) {
   const cell = (team, state, align) => (
     <div style={{
       display: "flex", flexDirection: align === "right" ? "row-reverse" : "row",
-      alignItems: "center", gap: 8, padding: "7px 11px", borderRadius: 8,
+      alignItems: "center", gap: 7, padding: "7px 10px", borderRadius: 8,
+      width: 168, boxSizing: "border-box",
       background: state === "win" ? "#101a14" : "#16171f",
       border: `1px solid ${state === "win" ? "#39ff88" : "rgba(255,255,255,0.10)"}`,
       opacity: state === "lose" ? 0.4 : 1,
       boxShadow: state === "win" ? "0 0 14px -4px #39ff88" : "none",
     }}>
-      <span style={{ fontSize: 18 }}>{team ? TEAMS[team] : "—"}</span>
+      <span style={{ fontSize: 16, flexShrink: 0 }}>{team ? TEAMS[team] : "—"}</span>
       <span style={{
-        fontSize: 15, fontWeight: 800, color: state === "win" ? "#fff" : team ? "#d4d4d8" : "#52525b",
-        whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", maxWidth: 138,
+        fontSize: 13.5, fontWeight: 800, color: state === "win" ? "#fff" : team ? "#d4d4d8" : "#52525b",
+        whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", flex: 1,
         textAlign: align === "right" ? "right" : "left",
       }}>{disp(team)}</span>
     </div>
