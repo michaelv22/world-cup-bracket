@@ -270,7 +270,7 @@ function ExportCard({ exportRef, picks }) {
     <div style={{
       display: "flex", flexDirection: align === "right" ? "row-reverse" : "row",
       alignItems: "center", gap: 7, padding: "7px 10px", borderRadius: 8,
-      width: 168, boxSizing: "border-box",
+      width: 146, flexShrink: 0, boxSizing: "border-box",
       background: state === "win" ? "#101a14" : "#16171f",
       border: `1px solid ${state === "win" ? "#39ff88" : "rgba(255,255,255,0.10)"}`,
       opacity: state === "lose" ? 0.4 : 1,
@@ -297,7 +297,7 @@ function ExportCard({ exportRef, picks }) {
     const cols = [0, 1, 2, 3].map((r) => {
       const ms = matchupsForRound(r, picks).slice(off[r], off[r] + counts[r]);
       return (
-        <div key={r} style={{ display: "flex", flexDirection: "column", justifyContent: "space-around", flex: 1, minWidth: 150, gap: gaps[r] }}>
+        <div key={r} style={{ display: "flex", flexDirection: "column", justifyContent: "space-around", alignItems: isLeft ? "flex-start" : "flex-end", width: 150, flexShrink: 0, gap: gaps[r] }}>
           {ms.map((pair, i) => {
             const winner = picks[r][off[r] + i];
             return (
@@ -310,13 +310,13 @@ function ExportCard({ exportRef, picks }) {
         </div>
       );
     });
-    return <div style={{ display: "flex", gap: 6, flex: 1 }}>{isLeft ? cols : cols.reverse()}</div>;
+    return <div style={{ display: "flex", gap: 4, flexShrink: 0 }}>{isLeft ? cols : cols.reverse()}</div>;
   };
 
   return (
-    <div style={{ position: "absolute", left: -99999, top: 0 }}>
+    <div style={{ position: "absolute", left: -99999, top: 0, width: 1600, height: 900, overflow: "hidden", pointerEvents: "none" }} aria-hidden="true">
       <div ref={exportRef} style={{
-        width: 1600, height: 900, background: "#0a0a0c",
+        width: 1600, height: 900, minWidth: 1600, flexShrink: 0, background: "#0a0a0c",
         backgroundImage: "radial-gradient(circle at 18% 0%, rgba(169,139,255,0.12), transparent 42%), radial-gradient(circle at 82% 100%, rgba(57,255,136,0.12), transparent 42%)",
         padding: "34px 40px", boxSizing: "border-box",
         fontFamily: "'Inter', system-ui, sans-serif", color: "#fff",
@@ -327,19 +327,19 @@ function ExportCard({ exportRef, picks }) {
           <div style={{ fontSize: 40, fontWeight: 900, letterSpacing: -1, lineHeight: 1 }}>My World Cup Bracket</div>
         </div>
         {/* Bracket body */}
-        <div style={{ display: "flex", flex: 1, alignItems: "stretch", gap: 8 }}>
+        <div style={{ display: "flex", flex: 1, alignItems: "stretch", gap: 4, justifyContent: "space-between" }}>
           <HalfCols side="left" />
           {/* Center */}
-          <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", minWidth: 260, padding: "0 6px" }}>
+          <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", flex: 1, padding: "0 10px" }}>
             <Trophy size={132} />
-            <div style={{ width: "100%", marginTop: 8 }}>
+            <div style={{ width: 200, marginTop: 8 }}>
               <div style={{ fontSize: 11, letterSpacing: 4, color: "#a98bff", fontWeight: 800, textAlign: "center", marginBottom: 6 }}>FINAL</div>
-              <div style={{ display: "flex", flexDirection: "column", gap: 5 }}>
+              <div style={{ display: "flex", flexDirection: "column", gap: 5, alignItems: "center" }}>
                 {cell(final[0], stateOf(final, 0, champion), "left")}
                 {cell(final[1], stateOf(final, 1, champion), "left")}
               </div>
             </div>
-            <div style={{ width: "100%", marginTop: 14 }}>
+            <div style={{ width: 240, marginTop: 14 }}>
               <div style={{ fontSize: 11, letterSpacing: 4, color: "#39ff88", fontWeight: 800, textAlign: "center", marginBottom: 6 }}>CHAMPION</div>
               <div style={{
                 borderRadius: 14, padding: "16px 14px", textAlign: "center",
@@ -382,9 +382,29 @@ export default function App() {
     if (!exportRef.current) return;
     setBusy(true);
     try {
-      const dataUrl = await htmlToImage.toPng(exportRef.current, {
-        width: 1600, height: 900, pixelRatio: 2, backgroundColor: "#0a0a0c",
-      });
+      const node = exportRef.current;
+      const opts = {
+        width: 1600,
+        height: 900,
+        canvasWidth: 1600,
+        canvasHeight: 900,
+        pixelRatio: 2,
+        backgroundColor: "#0a0a0c",
+        style: {
+          transform: "none",
+          transformOrigin: "top left",
+          margin: "0",
+          width: "1600px",
+          height: "900px",
+        },
+      };
+      // Make sure the web font is loaded before capturing (mobile fires early otherwise)
+      if (document.fonts && document.fonts.ready) {
+        try { await document.fonts.ready; } catch {}
+      }
+      // First pass warms up the node; mobile browsers often capture the 2nd pass cleanly.
+      await htmlToImage.toPng(node, opts);
+      const dataUrl = await htmlToImage.toPng(node, opts);
       const a = document.createElement("a");
       a.download = "my-world-cup-bracket.png";
       a.href = dataUrl;
